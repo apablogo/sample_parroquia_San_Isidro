@@ -16,6 +16,12 @@
 <meta content='Blog de la Parroquia de San Isidro Labrador del Chaparral' property='og:description'/>
 <!-- Cambia el content de og:image por la URL permanente de la imagen que quieras mostrar en WhatsApp -->
 <meta content='https://i.postimg.cc/9FpVzGrV/Parroquia-San-Isidro-2.png' property='og:image'/>
+<meta content='https://i.postimg.cc/9FpVzGrV/Parroquia-San-Isidro-2.png' property='og:image:secure_url'/>
+<meta content='image/png' property='og:image:type'/>
+<meta content='summary_large_image' name='twitter:card'/>
+<meta content='PARROQUIA SAN ISIDRO LABRADOR' name='twitter:title'/>
+<meta content='Blog de la Parroquia de San Isidro Labrador del Chaparral' name='twitter:description'/>
+<meta content='https://i.postimg.cc/9FpVzGrV/Parroquia-San-Isidro-2.png' name='twitter:image'/>
 <title>PARROQUIA SAN ISIDRO LABRADOR </title>
 <style id='page-skin-1' type='text/css'>
 /*-----------------------------------------------
@@ -532,6 +538,44 @@ iframe[src*="tiiny" i][src*="comment" i] {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* Ocultar por completo barra lateral y botón flotante de Project Comments de Tiiny Host */
+[data-tiiny-comments],
+[data-testid*="comment" i],
+[aria-label*="comment" i]:not([aria-label*="Dono a mi Iglesia"]),
+button[title*="comment" i],
+a[title*="comment" i],
+div[class*="comment-drawer" i],
+div[class*="comments-drawer" i],
+div[class*="comment-sidebar" i],
+div[class*="comments-sidebar" i],
+div[class*="comment-panel" i],
+div[class*="comments-panel" i],
+div[class*="comment-widget" i],
+div[class*="comments-widget" i],
+div[class*="comment-trigger" i],
+div[class*="comments-trigger" i],
+div[class*="comment-button" i],
+div[class*="comments-button" i] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  position: fixed !important;
+  left: -99999px !important;
+}
+
+/* Evitar que una barra lateral de comentarios reduzca o desplace el ancho de la página */
+html, body {
+  max-width: 100vw !important;
+  overflow-x: clip !important;
+}
+
 
 </style>
 <style id='template-skin-1' type='text/css'>
@@ -1053,25 +1097,42 @@ Tema Picture Window. Con la tecnología de <a href='https://www.blogger.com' tar
 </div>
 <script>
 (function() {
-  function hideTiinyComments() {
-    var candidates = document.querySelectorAll('aside, div, section, iframe');
-    candidates.forEach(function(el) {
+  function nukeCommentsUI() {
+    var all = document.querySelectorAll('body *');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el || !el.parentNode) continue;
+      if (el.closest && (el.closest('.content-outer') || el.closest('.header-outer') || el.closest('.main-outer') || el.closest('.footer-outer'))) {
+        continue;
+      }
       var txt = (el.innerText || el.textContent || '').trim();
       var cls = (typeof el.className === 'string' ? el.className : '');
       var id = el.id || '';
-      var isCommentBox = (
-        /project comments/i.test(txt) && txt.length < 250
-      ) || /comment/i.test(cls + ' ' + id) && /tiiny|project/i.test(cls + ' ' + id);
-      if (isCommentBox) {
+      var style = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      var isFixedOrDrawer = style && (style.position === 'fixed' || style.position === 'sticky');
+      var matchesComments = (
+        /project comments/i.test(txt) && txt.length < 300
+      ) || /set your identity|write comment/i.test(txt) || /comment/i.test(cls + ' ' + id);
+
+      if (matchesComments && (isFixedOrDrawer || el.tagName === 'ASIDE' || el.tagName === 'IFRAME' || /project|tiiny|drawer|sidebar/i.test(cls + ' ' + id))) {
         el.style.setProperty('display', 'none', 'important');
         el.style.setProperty('visibility', 'hidden', 'important');
+        el.style.setProperty('width', '0', 'important');
+        el.style.setProperty('height', '0', 'important');
+        try { el.remove(); } catch (e) {}
       }
-    });
+    }
   }
-  hideTiinyComments();
-  window.addEventListener('load', hideTiinyComments);
-  setTimeout(hideTiinyComments, 800);
-  setTimeout(hideTiinyComments, 2000);
+  nukeCommentsUI();
+  window.addEventListener('DOMContentLoaded', nukeCommentsUI);
+  window.addEventListener('load', nukeCommentsUI);
+  var observer = new MutationObserver(nukeCommentsUI);
+  if (document.documentElement) {
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  }
+  setTimeout(nukeCommentsUI, 300);
+  setTimeout(nukeCommentsUI, 1000);
+  setTimeout(nukeCommentsUI, 2500);
 })();
 </script>
 </body>
